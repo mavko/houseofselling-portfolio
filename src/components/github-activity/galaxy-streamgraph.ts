@@ -13,9 +13,13 @@ export interface GalaxyStrandPalette {
   ]
 }
 
-export const MAX_GALAXY_STRANDS = 8
+/**
+ * Upper bound on strands (projects + activity). Keep at or below 10: particle
+ * kind encodes sparks as `10 + strandIndex`, and the shader treats kind >= 9.5 as a spark.
+ */
+export const MAX_GALAXY_STRANDS = 10
 
-/** Vercel Galaxy-inspired cosmic palette for up to 8 strands. */
+/** Vercel Galaxy-inspired cosmic palette; strand colours wrap past its length. */
 export const GALAXY_PALETTE: readonly GalaxyStrandPalette[] = [
   {
     color: '#e8793a', // ember orange
@@ -234,7 +238,8 @@ const PROJECT_COLOR_OVERRIDES: readonly (GalaxyStrandPalette & {
     ],
   },
   {
-    match: 'besiktningsman',
+    // besiktningsman repos are prefixed bm-*
+    match: 'bm-',
     // dark blue
     color: '#1e40af',
     ramp: [
@@ -260,13 +265,11 @@ export function buildStrandsFromData(
 
   const maxProjects = MAX_GALAXY_STRANDS - activityDefs.length
   const projectStrands: GalaxyStrand[] = projects
-    .filter((proj) => proj.totalCommits >= 15)
     .slice(0, maxProjects)
     .map((proj, idx) => {
-      const override = PROJECT_COLOR_OVERRIDES.find((entry) => {
-        const haystack = `${proj.id} ${proj.name}`.toLowerCase()
-        return haystack.includes(entry.match)
-      })
+      const override = PROJECT_COLOR_OVERRIDES.find((entry) =>
+        proj.name.toLowerCase().includes(entry.match),
+      )
       const palette =
         override ??
         GALAXY_PALETTE[idx % GALAXY_PALETTE.length] ??
@@ -307,17 +310,16 @@ export function buildStreamgraphModel(
   const strands = buildStrandsFromData(days, projects)
   const seriesCount = Math.max(1, strands.length)
 
-  // Normalize each strand against its own peak (blended softly with globalMax)
-  // and compress spikes with a sqrt curve so high-activity months swell boldly
-  // while quieter months stay lush and legible across all 12 months.
+  // Scale every strand against globalMax with a gentle power curve so high-volume
+  // strands and busy months are visibly thicker, while quiet/zero months taper
+  // down to a delicate thread instead of flattening into equal-sized bands.
   const globalMax = Math.max(1, ...strands.flatMap((s) => s.values))
 
   const smoothed = strands.map((strand) => {
-    const strandMax = Math.max(1, ...strand.values)
-    const relativeWeight = Math.pow(strandMax / globalMax, 0.22)
-    const normalized = strand.values.map(
-      (v) => Math.pow(Math.max(0, v) / strandMax, 0.55) * relativeWeight + 0.14,
-    )
+    const normalized = strand.values.map((v) => {
+      const ratio = Math.max(0, v) / globalMax
+      return ratio > 0 ? Math.pow(ratio, 0.72) + 0.018 : 0.012
+    })
     return sampleSmoothSeries(normalized, columns)
   })
 
@@ -355,11 +357,10 @@ export function buildStreamgraphModel(
   for (let c = 0; c < columns; c += 1) {
     const xNorm = c / (columns - 1)
     const total = Math.max(0.0001, totals[c] ?? 0.0001)
-    // Vercel-style share streamgraph: every month fills a lush envelope (66%–100%
-    // of maxBandSpan), swelling smoothly on higher-activity months without ever
-    // collapsing quiet months into a thin cord.
-    const activityLift = Math.pow(total / maxTotal, 0.5)
-    const span = maxBandSpan * (0.66 + 0.34 * activityLift)
+    // Let the overall stream height track real monthly volume: quiet months pinch
+    // down gracefully while peak months swell to full height.
+    const activityLift = Math.pow(total / maxTotal, 0.85)
+    const span = maxBandSpan * (0.16 + 0.84 * activityLift)
     const wave =
       Math.sin(xNorm * Math.PI * 2.4 + 0.4) * 0.036 +
       Math.sin(xNorm * Math.PI * 5.1 - 0.8) * 0.016

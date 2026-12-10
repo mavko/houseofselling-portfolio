@@ -280,12 +280,25 @@ function readCalendar(
   }
 }
 
-const MAX_PROJECT_STRANDS = 6
-const EXCLUDED_REPOS = ['sitesnap', 'portfolio'] as const
+/** Repos that get their own strand. Everything else rolls into "other repos". */
+const SHOWN_REPO_NAMES = [
+  'ispect-portal',
+  'ispect-api',
+  'ispect-ios',
+  'bm-landing-page',
+  'icontrol-web',
+  'icontrol-ios',
+] as const
+const EXCLUDED_REPOS = ['sitesnap', 'portfolio', 'ispect-os'] as const
 
 function isExcludedRepo(name: string): boolean {
   const lower = name.toLowerCase()
   return EXCLUDED_REPOS.some((term) => lower.includes(term))
+}
+
+function isShownRepo(name: string): boolean {
+  const lower = name.toLowerCase()
+  return SHOWN_REPO_NAMES.some((shown) => lower === shown)
 }
 
 function buildProjectSeries(
@@ -295,35 +308,35 @@ function buildProjectSeries(
   >,
   keys: string[],
 ): GithubProjectSeries[] {
-  const entries: GithubProjectSeries[] = []
+  const shown: GithubProjectSeries[] = []
+  const rest: GithubProjectSeries[] = []
   for (const [id, info] of repoDaily.entries()) {
     if (isExcludedRepo(info.name) || isExcludedRepo(id)) {
       continue
     }
     const dailyCommits = keys.map((k) => info.byDate.get(k) ?? 0)
     const totalCommits = dailyCommits.reduce((a, b) => a + b, 0)
-    if (totalCommits > 0) {
-      entries.push({
-        id,
-        name: info.name,
-        isPrivate: info.isPrivate,
-        totalCommits,
-        dailyCommits,
-      })
+    if (totalCommits <= 0) continue
+    const series: GithubProjectSeries = {
+      id,
+      name: info.name,
+      isPrivate: info.isPrivate,
+      totalCommits,
+      dailyCommits,
+    }
+    if (isShownRepo(info.name)) {
+      shown.push(series)
+    } else {
+      rest.push(series)
     }
   }
-  entries.sort((a, b) => b.totalCommits - a.totalCommits)
-  if (entries.length <= MAX_PROJECT_STRANDS) {
-    return entries
-  }
-  const top = entries.slice(0, MAX_PROJECT_STRANDS - 1)
-  const rest = entries.slice(MAX_PROJECT_STRANDS - 1)
+  shown.sort((a, b) => b.totalCommits - a.totalCommits)
   const otherDaily = keys.map((_, idx) =>
     rest.reduce((sum, item) => sum + (item.dailyCommits[idx] ?? 0), 0),
   )
   const otherTotal = otherDaily.reduce((a, b) => a + b, 0)
   if (otherTotal > 0) {
-    top.push({
+    shown.push({
       id: 'other',
       name: 'other repos',
       isPrivate: false,
@@ -331,7 +344,7 @@ function buildProjectSeries(
       dailyCommits: otherDaily,
     })
   }
-  return top
+  return shown
 }
 
 function readProjectsFromCalendar(

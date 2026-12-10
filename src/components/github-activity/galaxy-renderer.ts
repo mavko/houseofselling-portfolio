@@ -6,6 +6,11 @@ import {
 
 export type GalaxyBackend = 'webgpu' | 'webgl2' | '2d'
 
+/** Per-strand isolation weight slots in the uniform block (3 × vec4). */
+const SERIES_SLOTS = 12
+/** 8 scalar header floats + SERIES_SLOTS weights, padded to 16-byte rows. */
+const UNIFORM_FLOATS = 8 + SERIES_SLOTS
+
 export interface GalaxyRendererHandle {
   backend: GalaxyBackend
   setActiveSeries: (seriesIndex: number) => void
@@ -78,6 +83,7 @@ struct Uniforms {
   _pad: f32,
   seriesWeights0: vec4<f32>, // strands 0..3
   seriesWeights1: vec4<f32>, // strands 4..7
+  seriesWeights2: vec4<f32>, // strands 8..11
 };
 
 struct Particle {
@@ -184,7 +190,7 @@ fn vs_main(
   // Left-to-right intro reveal wipe.
   let revealEdge = smoothstep(x - 0.08, x + 0.02, u.reveal);
 
-  // Smoothly damped hover/legend series isolation (up to 8 strands).
+  // Smoothly damped hover/legend series isolation (up to 12 strand slots).
   var seriesBoost = 1.0;
   var sizeBoost = 1.0;
   if (!isStar) {
@@ -203,8 +209,16 @@ fn vs_main(
       seriesBoost = u.seriesWeights1.y;
     } else if (sInt == 6u) {
       seriesBoost = u.seriesWeights1.z;
-    } else {
+    } else if (sInt == 7u) {
       seriesBoost = u.seriesWeights1.w;
+    } else if (sInt == 8u) {
+      seriesBoost = u.seriesWeights2.x;
+    } else if (sInt == 9u) {
+      seriesBoost = u.seriesWeights2.y;
+    } else if (sInt == 10u) {
+      seriesBoost = u.seriesWeights2.z;
+    } else {
+      seriesBoost = u.seriesWeights2.w;
     }
     sizeBoost = mix(0.86, 1.16, clamp((seriesBoost - 0.18) / 1.37, 0.0, 1.0));
   }
@@ -257,6 +271,7 @@ uniform vec2 uResolution;
 uniform float uTime;
 uniform vec4 uSeriesWeights0;
 uniform vec4 uSeriesWeights1;
+uniform vec4 uSeriesWeights2;
 uniform float uReveal;
 uniform float uDpr;
 uniform float uReducedMotion;
@@ -349,8 +364,16 @@ void main() {
       seriesBoost = uSeriesWeights1.y;
     } else if (seriesIdx < 6.5) {
       seriesBoost = uSeriesWeights1.z;
-    } else {
+    } else if (seriesIdx < 7.5) {
       seriesBoost = uSeriesWeights1.w;
+    } else if (seriesIdx < 8.5) {
+      seriesBoost = uSeriesWeights2.x;
+    } else if (seriesIdx < 9.5) {
+      seriesBoost = uSeriesWeights2.y;
+    } else if (seriesIdx < 10.5) {
+      seriesBoost = uSeriesWeights2.z;
+    } else {
+      seriesBoost = uSeriesWeights2.w;
     }
     sizeBoost = mix(0.86, 1.16, clamp((seriesBoost - 0.18) / 1.37, 0.0, 1.0));
   }
@@ -416,9 +439,9 @@ async function initWebGPU(
   })
 
   // GPUBufferUsage: UNIFORM = 0x40, STORAGE = 0x80, COPY_DST = 0x08
-  // Uniforms struct is 16 floats = 64 bytes (16-byte aligned).
+  // Uniforms struct is 20 floats = 80 bytes (16-byte aligned).
   const uniformBuffer = device.createBuffer({
-    size: 64,
+    size: UNIFORM_FLOATS * 4,
     usage: 0x40 | 0x08,
   })
   const particleBuffer = device.createBuffer({
@@ -478,8 +501,8 @@ async function initWebGPU(
   let destroyed = false
   const startTime = performance.now()
   let lastTime = startTime
-  const weights = new Float32Array(8).fill(1)
-  const uniformData = new Float32Array(16)
+  const weights = new Float32Array(SERIES_SLOTS).fill(1)
+  const uniformData = new Float32Array(UNIFORM_FLOATS)
 
   const renderFrame = (now: number) => {
     if (destroyed) return
@@ -489,7 +512,7 @@ async function initWebGPU(
     const reveal = reducedMotion ? 1.15 : Math.min(1.15, elapsed * 0.95)
     const damp = reducedMotion ? 1 : 1 - Math.exp(-dt * 11)
 
-    for (let s = 0; s < 8; s += 1) {
+    for (let s = 0; s < SERIES_SLOTS; s += 1) {
       const target = activeSeries < 0 ? 1.0 : s === activeSeries ? 1.55 : 0.18
       weights[s] = (weights[s] ?? 1) + (target - (weights[s] ?? 1)) * damp
     }
@@ -502,14 +525,9 @@ async function initWebGPU(
     uniformData[5] = reducedMotion ? 1 : 0
     uniformData[6] = STREAM_SAMPLES
     uniformData[7] = 0
-    uniformData[8] = weights[0] ?? 1
-    uniformData[9] = weights[1] ?? 1
-    uniformData[10] = weights[2] ?? 1
-    uniformData[11] = weights[3] ?? 1
-    uniformData[12] = weights[4] ?? 1
-    uniformData[13] = weights[5] ?? 1
-    uniformData[14] = weights[6] ?? 1
-    uniformData[15] = weights[7] ?? 1
+    for (let s = 0; s < SERIES_SLOTS; s += 1) {
+      uniformData[8 + s] = weights[s] ?? 1
+    }
     device.queue.writeBuffer(uniformBuffer, 0, uniformData)
 
     const encoder = device.createCommandEncoder()
@@ -650,6 +668,7 @@ function initWebGL2(
   const uTime = gl.getUniformLocation(program, 'uTime')
   const uSeriesWeights0 = gl.getUniformLocation(program, 'uSeriesWeights0')
   const uSeriesWeights1 = gl.getUniformLocation(program, 'uSeriesWeights1')
+  const uSeriesWeights2 = gl.getUniformLocation(program, 'uSeriesWeights2')
   const uReveal = gl.getUniformLocation(program, 'uReveal')
   const uDpr = gl.getUniformLocation(program, 'uDpr')
   const uReducedMotion = gl.getUniformLocation(program, 'uReducedMotion')
@@ -664,7 +683,7 @@ function initWebGL2(
   let destroyed = false
   const startTime = performance.now()
   let lastTime = startTime
-  const weights = new Float32Array(8).fill(1)
+  const weights = new Float32Array(SERIES_SLOTS).fill(1)
 
   const renderFrame = (now: number) => {
     if (destroyed) return
@@ -674,7 +693,7 @@ function initWebGL2(
     const reveal = reducedMotion ? 1.15 : Math.min(1.15, elapsed * 0.95)
     const damp = reducedMotion ? 1 : 1 - Math.exp(-dt * 11)
 
-    for (let s = 0; s < 8; s += 1) {
+    for (let s = 0; s < SERIES_SLOTS; s += 1) {
       const target = activeSeries < 0 ? 1.0 : s === activeSeries ? 1.55 : 0.18
       weights[s] = (weights[s] ?? 1) + (target - (weights[s] ?? 1)) * damp
     }
@@ -702,6 +721,13 @@ function initWebGL2(
       weights[5] ?? 1,
       weights[6] ?? 1,
       weights[7] ?? 1,
+    )
+    gl.uniform4f(
+      uSeriesWeights2,
+      weights[8] ?? 1,
+      weights[9] ?? 1,
+      weights[10] ?? 1,
+      weights[11] ?? 1,
     )
     gl.uniform1f(uReveal, reveal)
     gl.uniform1f(uDpr, dpr)

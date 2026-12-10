@@ -145,22 +145,22 @@ function buildPreviewActivity(): GithubActivityResponse {
   )
   const previewProjects: GithubProjectSeries[] = [
     {
-      id: 'ispect',
-      name: 'ispect',
+      id: 'besiktningsman/ispect-portal',
+      name: 'ispect-portal',
       isPrivate: true,
       totalCommits: 0,
       dailyCommits: [],
     },
     {
-      id: 'icontrol',
-      name: 'icontrol',
+      id: 'besiktningsman/icontrol-web',
+      name: 'icontrol-web',
       isPrivate: true,
       totalCommits: 0,
       dailyCommits: [],
     },
     {
-      id: 'besiktningsman',
-      name: 'besiktningsman',
+      id: 'besiktningsman/bm-landing-page',
+      name: 'bm-landing-page',
       isPrivate: true,
       totalCommits: 0,
       dailyCommits: [],
