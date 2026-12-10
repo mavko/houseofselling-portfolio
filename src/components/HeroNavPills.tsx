@@ -206,6 +206,27 @@ export function HomeHeroCopy() {
             </svg>
           </a>
           <a
+            href="https://www.cosmos.so/houseofselling"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Cosmos (@houseofselling)"
+            data-cuelume-hover="tick"
+            className="transition-colors hover:text-white"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="size-3.5 fill-current"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="4.8" r="2.35" />
+              <circle cx="18.24" cy="8.4" r="2.35" />
+              <circle cx="18.24" cy="15.6" r="2.35" />
+              <circle cx="12" cy="19.2" r="2.35" />
+              <circle cx="5.76" cy="15.6" r="2.35" />
+              <circle cx="5.76" cy="8.4" r="2.35" />
+            </svg>
+          </a>
+          <a
             href="mailto:houseofselling@proton.me"
             aria-label="Email (houseofselling@proton.me)"
             data-cuelume-hover="tick"
@@ -255,7 +276,7 @@ export function SubpageBackNav({ className }: { className?: string }) {
 /** Renders back nav on every route except `/`. */
 export function SubpageBioNavGate() {
   const pathname = usePathname()
-  if (pathname === '/') return null
+  if (pathname === '/' || pathname === '/galaxy') return null
 
   return (
     <div className="mx-auto w-full max-w-5xl pt-2 pb-10 sm:pt-4 sm:pb-12">

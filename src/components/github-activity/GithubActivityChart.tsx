@@ -238,7 +238,7 @@ function formatFullDate(isoDate: string): string {
   return FULL_DATE.format(new Date(`${isoDate}T12:00:00Z`)).toUpperCase()
 }
 
-export function GithubActivityChart() {
+export function GithubActivityChart({ bare = false }: { bare?: boolean } = {}) {
   const [data, setData] = useState<GithubActivityResponse | null>(null)
   const [lockedSeries, setLockedSeries] = useState<number | null>(null)
   const [legendHoverSeries, setLegendHoverSeries] = useState<number | null>(
@@ -500,7 +500,11 @@ export function GithubActivityChart() {
   const starrySky = (
     <svg
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 bottom-6 z-0 size-full [mask-image:linear-gradient(to_bottom,transparent_0%,black_12%,black_90%,transparent_100%)]"
+      className={
+        bare
+          ? 'pointer-events-none absolute inset-0 z-0 size-full'
+          : 'pointer-events-none absolute inset-x-0 top-0 bottom-6 z-0 size-full [mask-image:linear-gradient(to_bottom,transparent_0%,black_12%,black_90%,transparent_100%)]'
+      }
     >
       <defs>
         <filter id="star-glow" x="-150%" y="-150%" width="400%" height="400%">
@@ -535,7 +539,11 @@ export function GithubActivityChart() {
 
   const scene = (
     <div
-      className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden select-none"
+      className={
+        bare
+          ? 'relative size-full overflow-hidden select-none'
+          : 'relative left-1/2 w-screen -translate-x-1/2 overflow-hidden select-none'
+      }
       ref={stageRef}
       style={{
         background:
@@ -545,45 +553,8 @@ export function GithubActivityChart() {
     >
       {starrySky}
 
-      {/* Vercel-style top-corner first/last day badges when a strand is highlighted */}
-      {activeStrand && firstDay && lastDay ? (
-        <>
-          <div
-            className="pointer-events-none absolute top-3 left-3 z-20 hidden items-center gap-2 rounded px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase transition-opacity duration-200 sm:flex"
-            style={{
-              backgroundColor: `${activeStrand.color}20`,
-              border: `1px solid ${activeStrand.color}40`,
-              color: activeStrand.color,
-            }}
-          >
-            <span className="opacity-75">First day</span>
-            <span>·</span>
-            <span>{formatShortDate(firstDay.date)}</span>
-            <span className="font-semibold text-white tabular-nums">
-              {activeStrand.values[0] ?? 0}
-            </span>
-          </div>
-          <div
-            className="pointer-events-none absolute top-3 right-3 z-20 hidden items-center gap-2 rounded px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase transition-opacity duration-200 sm:flex"
-            style={{
-              backgroundColor: `${activeStrand.color}20`,
-              border: `1px solid ${activeStrand.color}40`,
-              color: activeStrand.color,
-            }}
-          >
-            <span className="opacity-75">Last day</span>
-            <span>·</span>
-            <span>{formatShortDate(lastDay.date)}</span>
-            <span className="font-semibold text-white tabular-nums">
-              {activeStrand.values[activeStrand.values.length - 1] ?? 0}
-            </span>
-          </div>
-        </>
-      ) : null}
-
-      {data && model ? (
-        <>
-          {/* Layer 1: WebGPU (with WebGL2 / 2D fallback) liquid-sand streamgraph */}
+      {bare ? (
+        model ? (
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             <canvas
               aria-hidden="true"
@@ -591,171 +562,222 @@ export function GithubActivityChart() {
               ref={canvasRef}
             />
           </div>
-
-          {/* Layer 2: SVG date axis */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 size-full"
-          >
-            <g>
-              {axisTicks.map((tick) => (
-                <text
-                  className="fill-zinc-500/90 font-mono text-[10px] tracking-wider uppercase"
-                  key={tick.label}
-                  textAnchor="middle"
-                  x={`${tick.xPct}%`}
-                  y={CHART_HEIGHT - 14}
-                >
-                  {tick.label}
-                </text>
-              ))}
-            </g>
-          </svg>
-
-          {/* Smoothly damped vertical scrub hairline & bottom axis anchor */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-0 left-0 z-20 transition-opacity duration-150 will-change-transform ${
-              hover ? 'opacity-100' : 'opacity-0'
-            }`}
-            ref={hairlineRef}
-            style={{ height: CHART_HEIGHT - 28 }}
-          >
-            <div className="h-full w-px border-l border-dashed border-white/30" />
-            <div className="absolute -bottom-1 -left-[2.5px] size-[6px] rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]" />
-          </div>
-
-          {/* Smoothly damped glowing ring on the hovered ribbon spine */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-0 left-0 z-20 -mt-[5px] -ml-[5px] size-[10px] rounded-full border-[1.5px] border-white transition-opacity duration-150 will-change-transform ${
-              hover ? 'opacity-100' : 'opacity-0'
-            }`}
-            ref={anchorDotRef}
-            style={{
-              backgroundColor: hoveredStrand?.color ?? '#ffffff',
-              boxShadow: hoveredStrand
-                ? `0 0 14px 2px ${hoveredStrand.color}`
-                : '0 0 12px rgba(255,255,255,0.8)',
-            }}
-          />
-
-          {/* Layer 3: Inline uppercase monospace ribbon pills */}
-          <div className="pointer-events-none absolute inset-0 z-10 hidden sm:block">
-            {model.ribbons.map((ribbon) => {
-              const strand = strands[ribbon.seriesIndex]
-              if (!strand) return null
-              const isDimmed =
-                activeSeries >= 0 && activeSeries !== ribbon.seriesIndex
-              const hideForTooltip =
-                hover !== null && hover.seriesIndex === ribbon.seriesIndex
-              return (
-                <span
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 bg-[#0d0e11]/80 px-1 py-0 font-mono text-[10px] leading-[1.35] tracking-[0.06em] whitespace-nowrap uppercase transition-opacity duration-300 ${
-                    hideForTooltip
-                      ? 'opacity-0'
-                      : isDimmed
-                        ? 'text-zinc-500 opacity-20'
-                        : 'text-zinc-200 opacity-95'
-                  }`}
-                  key={strand.id}
-                  style={{
-                    left: `${ribbon.labelX * 100}%`,
-                    top: `${ribbon.labelY * 100}%`,
-                  }}
-                >
-                  {strand.label}
-                </span>
-              )
-            })}
-          </div>
-
-          {/* Layer 4: Pointer hit-testing surface */}
-          <div
-            className="absolute inset-x-0 top-0 bottom-6 z-20 cursor-crosshair"
-            onPointerLeave={handlePointerLeave}
-            onPointerMove={handlePointerMove}
-          />
-
-          {/* Smoothly damped Vercel-style dark monospace tooltip card */}
-          <div
-            className={`pointer-events-none absolute top-0 left-0 z-30 w-[244px] rounded-lg border border-white/15 bg-black/92 px-3.5 py-3 font-mono text-[11px] shadow-[0_18px_48px_rgba(0,0,0,0.85)] backdrop-blur-md transition-opacity duration-150 will-change-transform ${
-              hover && hoveredStrand ? 'opacity-100' : 'opacity-0'
-            }`}
-            ref={tooltipRef}
-          >
-            {hover && hoveredStrand ? (
-              <>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium tracking-wider text-white uppercase">
-                    {hoveredStrand.label}
-                  </span>
-                  <span className="text-[10px] text-zinc-400">
-                    {formatFullDate(hover.day.date)}
-                  </span>
-                </div>
-
-                <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
-                  <span className="flex items-center gap-1.5 text-zinc-300 uppercase">
-                    <span
-                      className="inline-block size-2 rounded-[2px]"
-                      style={{ backgroundColor: hoveredStrand.color }}
-                    />
-                    Commits
-                  </span>
-                  <span className="font-semibold text-white tabular-nums">
-                    {hoveredStrand.values[hover.dayIndex] ?? 0}
-                    <span className="ml-1.5 font-normal text-zinc-400">
-                      (
-                      {hoveredStrand.total > 0
-                        ? (
-                            ((hoveredStrand.values[hover.dayIndex] ?? 0) /
-                              hoveredStrand.total) *
-                            100
-                          ).toFixed(1)
-                        : '0.0'}
-                      %)
-                    </span>
-                  </span>
-                </div>
-
-                <div className="mt-2 space-y-1 border-t border-white/10 pt-2">
-                  {strands.map((strand, idx) => {
-                    if (idx === hover.seriesIndex) return null
-                    return (
-                      <div
-                        className="flex items-center justify-between gap-2 text-[10px] text-zinc-400"
-                        key={strand.id}
-                      >
-                        <span className="flex items-center gap-1.5 uppercase">
-                          <span
-                            className="inline-block size-1.5 rounded-[1px]"
-                            style={{ backgroundColor: strand.color }}
-                          />
-                          {strand.label}
-                        </span>
-                        <span className="text-zinc-300 tabular-nums">
-                          {strand.values[hover.dayIndex] ?? 0}
-                        </span>
-                      </div>
-                    )
-                  })}
-                </div>
-              </>
-            ) : null}
-          </div>
-        </>
+        ) : null
       ) : (
-        <LineChartLoading
-          aspectRatio=""
-          className="h-full"
-          gridShimmerStroke="rgba(255, 255, 255, 0.22)"
-          gridStroke="rgba(255, 255, 255, 0.06)"
-          label=""
-          loadingStyle="sweep"
-          margin={CHART_MARGIN}
-          stroke="#ffffff"
-        />
+        <>
+          {/* Vercel-style top-corner first/last day badges when a strand is highlighted */}
+          {activeStrand && firstDay && lastDay ? (
+            <>
+              <div
+                className="pointer-events-none absolute top-3 left-3 z-20 hidden items-center gap-2 rounded px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase transition-opacity duration-200 sm:flex"
+                style={{
+                  backgroundColor: `${activeStrand.color}20`,
+                  border: `1px solid ${activeStrand.color}40`,
+                  color: activeStrand.color,
+                }}
+              >
+                <span className="opacity-75">First day</span>
+                <span>·</span>
+                <span>{formatShortDate(firstDay.date)}</span>
+                <span className="font-semibold text-white tabular-nums">
+                  {activeStrand.values[0] ?? 0}
+                </span>
+              </div>
+              <div
+                className="pointer-events-none absolute top-3 right-3 z-20 hidden items-center gap-2 rounded px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase transition-opacity duration-200 sm:flex"
+                style={{
+                  backgroundColor: `${activeStrand.color}20`,
+                  border: `1px solid ${activeStrand.color}40`,
+                  color: activeStrand.color,
+                }}
+              >
+                <span className="opacity-75">Last day</span>
+                <span>·</span>
+                <span>{formatShortDate(lastDay.date)}</span>
+                <span className="font-semibold text-white tabular-nums">
+                  {activeStrand.values[activeStrand.values.length - 1] ?? 0}
+                </span>
+              </div>
+            </>
+          ) : null}
+
+          {data && model ? (
+            <>
+              {/* Layer 1: WebGPU (with WebGL2 / 2D fallback) liquid-sand streamgraph */}
+              <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                <canvas
+                  aria-hidden="true"
+                  className="absolute inset-0 size-full"
+                  ref={canvasRef}
+                />
+              </div>
+
+              {/* Layer 2: SVG date axis */}
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10 size-full"
+              >
+                <g>
+                  {axisTicks.map((tick) => (
+                    <text
+                      className="fill-zinc-500/90 font-mono text-[10px] tracking-wider uppercase"
+                      key={tick.label}
+                      textAnchor="middle"
+                      x={`${tick.xPct}%`}
+                      y={CHART_HEIGHT - 14}
+                    >
+                      {tick.label}
+                    </text>
+                  ))}
+                </g>
+              </svg>
+
+              {/* Smoothly damped vertical scrub hairline & bottom axis anchor */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-0 left-0 z-20 transition-opacity duration-150 will-change-transform ${
+                  hover ? 'opacity-100' : 'opacity-0'
+                }`}
+                ref={hairlineRef}
+                style={{ height: CHART_HEIGHT - 28 }}
+              >
+                <div className="h-full w-px border-l border-dashed border-white/30" />
+                <div className="absolute -bottom-1 -left-[2.5px] size-[6px] rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]" />
+              </div>
+
+              {/* Smoothly damped glowing ring on the hovered ribbon spine */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-0 left-0 z-20 -mt-[5px] -ml-[5px] size-[10px] rounded-full border-[1.5px] border-white transition-opacity duration-150 will-change-transform ${
+                  hover ? 'opacity-100' : 'opacity-0'
+                }`}
+                ref={anchorDotRef}
+                style={{
+                  backgroundColor: hoveredStrand?.color ?? '#ffffff',
+                  boxShadow: hoveredStrand
+                    ? `0 0 14px 2px ${hoveredStrand.color}`
+                    : '0 0 12px rgba(255,255,255,0.8)',
+                }}
+              />
+
+              {/* Layer 3: Inline uppercase monospace ribbon pills */}
+              <div className="pointer-events-none absolute inset-0 z-10 hidden sm:block">
+                {model.ribbons.map((ribbon) => {
+                  const strand = strands[ribbon.seriesIndex]
+                  if (!strand) return null
+                  const isDimmed =
+                    activeSeries >= 0 && activeSeries !== ribbon.seriesIndex
+                  const hideForTooltip =
+                    hover !== null && hover.seriesIndex === ribbon.seriesIndex
+                  return (
+                    <span
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 bg-[#0d0e11]/80 px-1 py-0 font-mono text-[10px] leading-[1.35] tracking-[0.06em] whitespace-nowrap uppercase transition-opacity duration-300 ${
+                        hideForTooltip
+                          ? 'opacity-0'
+                          : isDimmed
+                            ? 'text-zinc-500 opacity-20'
+                            : 'text-zinc-200 opacity-95'
+                      }`}
+                      key={strand.id}
+                      style={{
+                        left: `${ribbon.labelX * 100}%`,
+                        top: `${ribbon.labelY * 100}%`,
+                      }}
+                    >
+                      {strand.label}
+                    </span>
+                  )
+                })}
+              </div>
+
+              {/* Layer 4: Pointer hit-testing surface */}
+              <div
+                className="absolute inset-x-0 top-0 bottom-6 z-20 cursor-crosshair"
+                onPointerLeave={handlePointerLeave}
+                onPointerMove={handlePointerMove}
+              />
+
+              {/* Smoothly damped Vercel-style dark monospace tooltip card */}
+              <div
+                className={`pointer-events-none absolute top-0 left-0 z-30 w-[244px] rounded-lg border border-white/15 bg-black/92 px-3.5 py-3 font-mono text-[11px] shadow-[0_18px_48px_rgba(0,0,0,0.85)] backdrop-blur-md transition-opacity duration-150 will-change-transform ${
+                  hover && hoveredStrand ? 'opacity-100' : 'opacity-0'
+                }`}
+                ref={tooltipRef}
+              >
+                {hover && hoveredStrand ? (
+                  <>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium tracking-wider text-white uppercase">
+                        {hoveredStrand.label}
+                      </span>
+                      <span className="text-[10px] text-zinc-400">
+                        {formatFullDate(hover.day.date)}
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="flex items-center gap-1.5 text-zinc-300 uppercase">
+                        <span
+                          className="inline-block size-2 rounded-[2px]"
+                          style={{ backgroundColor: hoveredStrand.color }}
+                        />
+                        Commits
+                      </span>
+                      <span className="font-semibold text-white tabular-nums">
+                        {hoveredStrand.values[hover.dayIndex] ?? 0}
+                        <span className="ml-1.5 font-normal text-zinc-400">
+                          (
+                          {hoveredStrand.total > 0
+                            ? (
+                                ((hoveredStrand.values[hover.dayIndex] ?? 0) /
+                                  hoveredStrand.total) *
+                                100
+                              ).toFixed(1)
+                            : '0.0'}
+                          %)
+                        </span>
+                      </span>
+                    </div>
+
+                    <div className="mt-2 space-y-1 border-t border-white/10 pt-2">
+                      {strands.map((strand, idx) => {
+                        if (idx === hover.seriesIndex) return null
+                        return (
+                          <div
+                            className="flex items-center justify-between gap-2 text-[10px] text-zinc-400"
+                            key={strand.id}
+                          >
+                            <span className="flex items-center gap-1.5 uppercase">
+                              <span
+                                className="inline-block size-1.5 rounded-[1px]"
+                                style={{ backgroundColor: strand.color }}
+                              />
+                              {strand.label}
+                            </span>
+                            <span className="text-zinc-300 tabular-nums">
+                              {strand.values[hover.dayIndex] ?? 0}
+                            </span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            </>
+          ) : (
+            <LineChartLoading
+              aspectRatio=""
+              className="h-full"
+              gridShimmerStroke="rgba(255, 255, 255, 0.22)"
+              gridStroke="rgba(255, 255, 255, 0.06)"
+              label=""
+              loadingStyle="sweep"
+              margin={CHART_MARGIN}
+              stroke="#ffffff"
+            />
+          )}
+        </>
       )}
     </div>
   )
@@ -798,7 +820,7 @@ export function GithubActivityChart() {
     </div>
   ) : null
 
-  if (!data) {
+  if (!data || bare) {
     return scene
   }
 

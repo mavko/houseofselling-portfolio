@@ -30,16 +30,17 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'sebastian selling - Designer who codes',
+    title: 'Sebastian Selling — Designer & builder',
     description:
-      'Self taught designer and builder. Passionate about taking ideas from zero to one.',
+      'Deep in the weeds of AI native workflows shipping across field services and the unsexy traditional industries.',
     url: '/',
     siteName: 'sebastianselling.com',
-    images: [
+    videos: [
       {
-        url: '/og.png',
-        width: 800,
-        height: 600,
+        url: '/videos/og-galaxy.mp4',
+        type: 'video/mp4',
+        width: 1200,
+        height: 630,
       },
     ],
     locale: 'en_US',
@@ -47,10 +48,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'sebastian selling - Designer who codes',
+    title: 'Sebastian Selling — Designer & builder',
     description:
-      'Self taught designer and builder. Passionate about taking ideas from zero to one.',
-    images: ['/og.png'],
+      'Deep in the weeds of AI native workflows shipping across field services and the unsexy traditional industries.',
   },
   robots: {
     index: true,

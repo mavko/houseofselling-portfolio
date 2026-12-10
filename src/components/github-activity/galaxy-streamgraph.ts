@@ -219,6 +219,32 @@ function mix3(
   ]
 }
 
+/** Per-project brand colours, matched by a substring of the repo id or name. */
+const PROJECT_COLOR_OVERRIDES: readonly (GalaxyStrandPalette & {
+  match: string
+})[] = [
+  {
+    match: 'ispect',
+    // bright blue-white
+    color: '#d6ecff',
+    ramp: [
+      [0.2, 0.4, 0.8],
+      [0.6, 0.82, 1.0],
+      [0.97, 0.99, 1.0],
+    ],
+  },
+  {
+    match: 'besiktningsman',
+    // dark blue
+    color: '#1e40af',
+    ramp: [
+      [0.03, 0.07, 0.24],
+      [0.1, 0.2, 0.52],
+      [0.36, 0.5, 0.9],
+    ],
+  },
+]
+
 export function buildStrandsFromData(
   days: GithubActivityDay[],
   projects: GithubProjectSeries[],
@@ -236,8 +262,14 @@ export function buildStrandsFromData(
   const projectStrands: GalaxyStrand[] = projects
     .slice(0, maxProjects)
     .map((proj, idx) => {
+      const override = PROJECT_COLOR_OVERRIDES.find((entry) => {
+        const haystack = `${proj.id} ${proj.name}`.toLowerCase()
+        return haystack.includes(entry.match)
+      })
       const palette =
-        GALAXY_PALETTE[idx % GALAXY_PALETTE.length] ?? GALAXY_PALETTE[0]!
+        override ??
+        GALAXY_PALETTE[idx % GALAXY_PALETTE.length] ??
+        GALAXY_PALETTE[0]!
       return {
         id: proj.id,
         label: proj.name,
