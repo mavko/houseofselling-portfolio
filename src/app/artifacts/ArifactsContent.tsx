@@ -3,7 +3,6 @@
 import { useCallback, useRef, useState } from 'react'
 import Link from 'next/link'
 import { SafeImage } from '@/components/SafeImage'
-import { LinkPreview } from '@/components/LinkPreview'
 import { motion } from 'framer-motion'
 import { PROJECT_PILLS, type ProjectPill } from '@/content/project-pills'
 import { mediaUrl } from '@/lib/media-url'
@@ -245,18 +244,6 @@ export default function ArtifactsContent() {
             >
               <MediaComponent item={tile.item} />
             </Link>
-            {tile.pill ? (
-              <div className="pointer-events-none absolute bottom-5 left-1/2 z-10 -translate-x-1/2">
-                <LinkPreview
-                  url={tile.pill.url}
-                  avatar={tile.pill.avatar}
-                  external
-                  className="pointer-events-auto"
-                >
-                  {tile.pill.label}
-                </LinkPreview>
-              </div>
-            ) : null}
           </motion.div>
         ))}
       </motion.div>

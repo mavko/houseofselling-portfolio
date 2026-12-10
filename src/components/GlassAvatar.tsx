@@ -46,6 +46,7 @@ export type GlassAvatarVariant =
   | 'cosmos'
   | 'cv'
   | 'x'
+  | 'silver'
 
 const DISPLAY_PX = 18
 /** Render larger than display for sharper downscale. */
@@ -148,6 +149,13 @@ const THEMES: Record<GlassAvatarVariant, Theme> = {
     border: chromeBorder('#FAFAF9', '#A8A29E', '#E7E5E4', '#1C1917'),
   },
   x: {
+    colorBack: '#8b8b92',
+    colorTint: '#f4f4f5',
+    shiftRed: 0.04,
+    shiftBlue: 0.05,
+    border: chromeBorder('#fafafa', '#a1a1aa', '#e4e4e7', '#8b8b92'),
+  },
+  silver: {
     colorBack: '#8b8b92',
     colorTint: '#f4f4f5',
     shiftRed: 0.04,

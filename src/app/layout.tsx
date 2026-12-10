@@ -83,7 +83,7 @@ export default function RootLayout({
       </head>
       <body className="h-screen w-full bg-black font-sans text-[#f2f2f2] antialiased">
         <Providers>
-          <div className="relative">
+          <div className="relative flex min-h-screen flex-col">
             {/* Nav scrim only — dark gradient + blur, no chrome/text */}
             <div
               aria-hidden
@@ -98,19 +98,15 @@ export default function RootLayout({
                 }}
               />
             </div>
-            <main className="px-4 sm:px-6">
+            <main className="flex-1 px-4 sm:px-6">
               <div className="pt-36">
                 <SubpageBioNavGate />
                 {children}
               </div>
             </main>
-            <footer className="font-display mx-auto max-w-5xl py-42 text-center text-base/12 font-medium text-white">
+            <footer className="mx-auto w-full max-w-5xl py-12 text-center font-mono text-[9px] leading-[1.6] tracking-[0.08em] text-white/70 uppercase">
               © 2026 // house of selling
             </footer>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-44 w-full bg-black/20 backdrop-blur-[5px] backdrop-filter [mask-image:linear-gradient(to_top,_rgb(0,_0,_0)_25%,_transparent)]"
-            />
           </div>
         </Providers>
         {process.env.NODE_ENV === 'development' && <AgentationDev />}
