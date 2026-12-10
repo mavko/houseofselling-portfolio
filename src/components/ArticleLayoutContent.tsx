@@ -1,6 +1,5 @@
 'use client'
 
-import Template from '@/app/template'
 import { Container } from '@/components/Container'
 import { Prose } from '@/components/Prose'
 import { type ArticleWithSlug } from '@/lib/articles'

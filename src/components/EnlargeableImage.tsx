@@ -36,25 +36,22 @@ export function EnlargeableImage({
 
   return (
     <>
-      <SafeImage
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        sizes={sizes}
-        priority={priority}
-        role="button"
+      <button
+        type="button"
         aria-label={`Open full size: ${alt}`}
-        tabIndex={0}
         onClick={() => setIsOpen(true)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            setIsOpen(true)
-          }
-        }}
-        className={thumbClass}
-      />
+        className="block w-full text-left"
+      >
+        <SafeImage
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          sizes={sizes}
+          priority={priority}
+          className={thumbClass}
+        />
+      </button>
 
       <AnimatePresence>
         {isOpen && (

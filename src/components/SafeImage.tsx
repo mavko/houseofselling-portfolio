@@ -2,6 +2,6 @@
 
 import Image, { ImageProps } from 'next/image'
 
-export function SafeImage(props: ImageProps) {
-  return <Image {...props} suppressHydrationWarning={true} />
+export function SafeImage({ alt, ...props }: ImageProps) {
+  return <Image alt={alt} {...props} suppressHydrationWarning />
 }

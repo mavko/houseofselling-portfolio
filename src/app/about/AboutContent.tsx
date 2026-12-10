@@ -1,6 +1,5 @@
 'use client'
 
-import { Container } from '@/components/Container'
 import { SafeImage } from '@/components/SafeImage'
 import Link from 'next/link'
 import { mediaUrl } from '@/lib/media-url'

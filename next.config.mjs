@@ -19,8 +19,8 @@ const nextConfig = {
       '@headlessui/react',
       '@heroicons/react/24/solid',
       '@heroicons/react/16/solid',
-      '@radix-ui/react-hover-card',
       'framer-motion',
+      'lucide-react',
     ],
   },
   images: {

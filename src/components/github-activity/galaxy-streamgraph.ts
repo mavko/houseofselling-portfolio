@@ -253,13 +253,14 @@ export function buildStrandsFromData(
     id: keyof Omit<GithubActivityDay, 'date'>
     label: string
   }[] = [
-    { id: 'commits', label: 'Commits' },
+    { id: 'contributions', label: 'Contributions' },
     { id: 'prsOpened', label: 'PRs opened' },
     { id: 'prsMerged', label: 'PRs merged' },
   ]
 
   const maxProjects = MAX_GALAXY_STRANDS - activityDefs.length
   const projectStrands: GalaxyStrand[] = projects
+    .filter((proj) => proj.totalCommits >= 15)
     .slice(0, maxProjects)
     .map((proj, idx) => {
       const override = PROJECT_COLOR_OVERRIDES.find((entry) => {
@@ -306,13 +307,16 @@ export function buildStreamgraphModel(
   const strands = buildStrandsFromData(days, projects)
   const seriesCount = Math.max(1, strands.length)
 
-  // Scale each strand with full dynamic range so high-activity days swell
-  // dramatically while quiet days taper into sleek luminous filaments.
+  // Normalize each strand against its own peak (blended softly with globalMax)
+  // and compress spikes with a sqrt curve so high-activity months swell boldly
+  // while quieter months stay lush and legible across all 12 months.
   const globalMax = Math.max(1, ...strands.flatMap((s) => s.values))
 
   const smoothed = strands.map((strand) => {
+    const strandMax = Math.max(1, ...strand.values)
+    const relativeWeight = Math.pow(strandMax / globalMax, 0.22)
     const normalized = strand.values.map(
-      (v) => Math.pow(Math.max(0, v) / globalMax, 0.92) + 0.035,
+      (v) => Math.pow(Math.max(0, v) / strandMax, 0.55) * relativeWeight + 0.14,
     )
     return sampleSmoothSeries(normalized, columns)
   })
@@ -350,15 +354,20 @@ export function buildStreamgraphModel(
 
   for (let c = 0; c < columns; c += 1) {
     const xNorm = c / (columns - 1)
-    const total = totals[c] ?? 0
-    const span = (total / maxTotal) * maxBandSpan
+    const total = Math.max(0.0001, totals[c] ?? 0.0001)
+    // Vercel-style share streamgraph: every month fills a lush envelope (66%–100%
+    // of maxBandSpan), swelling smoothly on higher-activity months without ever
+    // collapsing quiet months into a thin cord.
+    const activityLift = Math.pow(total / maxTotal, 0.5)
+    const span = maxBandSpan * (0.66 + 0.34 * activityLift)
     const wave =
-      Math.sin(xNorm * Math.PI * 2.4 + 0.4) * 0.03 +
-      Math.sin(xNorm * Math.PI * 5.1 - 0.8) * 0.013
+      Math.sin(xNorm * Math.PI * 2.4 + 0.4) * 0.036 +
+      Math.sin(xNorm * Math.PI * 5.1 - 0.8) * 0.016
     let cursor = centerY + wave - span * 0.5
 
     for (let s = 0; s < seriesCount; s += 1) {
-      const h = ((smoothed[s]?.[c] ?? 0) / maxTotal) * maxBandSpan
+      const share = (smoothed[s]?.[c] ?? 0) / total
+      const h = share * span
       const ribbon = ribbons[s]
       if (ribbon) {
         ribbon.y0[c] = cursor

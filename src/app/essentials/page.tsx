@@ -1,44 +1,8 @@
-import { Card } from '@/components/Card'
-import { Section } from '@/components/Section'
-import { TextEffectPerLine } from '@/components/TextPerLine'
+import { type Metadata } from 'next'
 import { SafeImage } from '@/components/SafeImage'
 import { mediaUrl } from '@/lib/media-url'
 
 const avatarImage = mediaUrl('bundled/dither.avif')
-import { type Metadata } from 'next'
-import { ArticleLayout } from '@/components/ArticleLayout'
-
-function ToolsSection({
-  children,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof Section>) {
-  return (
-    <Section {...props}>
-      <ul role="list" className="space-y-16">
-        {children}
-      </ul>
-    </Section>
-  )
-}
-
-function Tool({
-  title,
-  href,
-  children,
-}: {
-  title: string
-  href?: string
-  children: React.ReactNode
-}) {
-  return (
-    <Card as="li">
-      <Card.Title as="h3" href={href}>
-        {title}
-      </Card.Title>
-      <Card.Description>{children}</Card.Description>
-    </Card>
-  )
-}
 
 export const metadata: Metadata = {
   title: 'Essentials',

@@ -1,6 +1,5 @@
 'use client'
 
-import { LineChartLoading } from '@/components/charts/line-chart-loading'
 import type {
   GithubActivityDay,
   GithubActivityResponse,
@@ -26,7 +25,6 @@ import {
 } from './galaxy-streamgraph'
 
 const CHART_HEIGHT = 360
-const CHART_MARGIN = { top: 28, right: 0, bottom: 12, left: 0 }
 
 const EMPTY_DAYS: GithubActivityDay[] = []
 const EMPTY_PROJECTS: GithubProjectSeries[] = []
@@ -272,30 +270,30 @@ export function GithubActivityChart({ bare = false }: { bare?: boolean } = {}) {
   })
 
   useEffect(() => {
-    if (process.env.NODE_ENV === 'development') {
-      const id = window.requestAnimationFrame(() => {
-        setData(buildPreviewActivity())
-      })
-      return () => {
-        window.cancelAnimationFrame(id)
-      }
-    }
-
     const controller = new AbortController()
     const load = async () => {
       try {
         const response = await fetch('/api/github-activity', {
           signal: controller.signal,
         })
-        if (!response.ok) {
-          return
-        }
-        const json: unknown = await response.json()
-        if (isGithubActivityResponse(json)) {
-          setData(json)
+        if (response.ok) {
+          const json: unknown = await response.json()
+          const isUsable =
+            isGithubActivityResponse(json) &&
+            (process.env.NODE_ENV !== 'development' ||
+              json.source === 'graphql')
+          if (isUsable) {
+            setData(json)
+            return
+          }
         }
       } catch {
-        // aborted or offline: keep the last data
+        if (controller.signal.aborted) {
+          return
+        }
+      }
+      if (process.env.NODE_ENV === 'development') {
+        setData((prev) => prev ?? buildPreviewActivity())
       }
     }
     void load()
@@ -766,16 +764,7 @@ export function GithubActivityChart({ bare = false }: { bare?: boolean } = {}) {
               </div>
             </>
           ) : (
-            <LineChartLoading
-              aspectRatio=""
-              className="h-full"
-              gridShimmerStroke="rgba(255, 255, 255, 0.22)"
-              gridStroke="rgba(255, 255, 255, 0.06)"
-              label=""
-              loadingStyle="sweep"
-              margin={CHART_MARGIN}
-              stroke="#ffffff"
-            />
+            <div className="h-full w-full" aria-hidden="true" />
           )}
         </>
       )}

@@ -10,13 +10,19 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Image: EnlargeableImage,
     ArticleLayout,
     Prose,
-    a: ({ href = '', ...props }) => {
+    a: ({ href = '', children, ...props }) => {
       if (href.startsWith('http')) {
         return (
-          <a href={href} target="_blank" rel="noopener noreferrer" {...props} />
+          <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+            {children}
+          </a>
         )
       }
-      return <Link href={href} {...props} />
+      return (
+        <Link href={href} {...props}>
+          {children}
+        </Link>
+      )
     },
     img: ({ src, alt, ...props }) => (
       <EnlargeableImage src={src} alt={alt || ''} {...props} />
