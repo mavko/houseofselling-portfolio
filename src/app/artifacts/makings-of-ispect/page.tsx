@@ -4,9 +4,6 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 
 import { ChromePillLink } from '@/components/HeroNavPills'
 import MakingsOfIspectPost from '@/content/makings-of-ispect.mdx'
-import { mediaUrl } from '@/lib/media-url'
-
-const ogImage = mediaUrl('bundled/craft/ispect-header.jpg')
 
 const PAGE_TITLE = 'The makings of iSpect'
 const PAGE_DESCRIPTION =
@@ -24,20 +21,11 @@ export const metadata: Metadata = {
     url: '/artifacts/makings-of-ispect',
     type: 'article',
     publishedTime: '2026-12-25T12:00:00.000Z',
-    images: [
-      {
-        url: ogImage,
-        width: 1200,
-        height: 630,
-        alt: 'The makings of iSpect: 1.24 million construction defects onto one Supabase stack',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${PAGE_TITLE} - Sebastian Selling`,
     description: PAGE_DESCRIPTION,
-    images: [ogImage],
   },
 }
 

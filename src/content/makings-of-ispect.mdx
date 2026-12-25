@@ -7,62 +7,40 @@ import { DefectsMoatSparkChart } from '@/components/makings-of-ispect/DefectsMoa
 import { MigrationSparkStrip } from '@/components/makings-of-ispect/MigrationSparkStrip'
 import { RebuildPulseCharts } from '@/components/makings-of-ispect/RebuildPulseCharts'
 
-I want to build iSpect AI: field AI that understands Swedish construction defects, the photos and rooms they sit in, and how long contractors take to fix them. Generic models do not do this well. When I tested one on real Swedish inspection data, it got 15% right with the photo and the note, and 3% on text alone.
+I am building iSpect AI: field AI that understands Swedish construction defects, the rooms and photos they sit in, and how long contractors take to fix them.
 
-iSpect has been on Swedish construction sites since 2013 and holds over 1.24 million building defects across 4,903 projects. That history is what iSpect AI needs to learn from. Until this year it sat across eleven self-managed servers and an older document database that was slow to search across buildings. So I spent nine months rebuilding the platform and bringing every photo, room, defect code, verdict, and contractor closeout time into one clean, searchable Supabase database.
+Since 2013, iSpect has logged 1.24 million defects across 4,903 Swedish construction projects. Until this year, that history sat in an older document database across eleven self-managed servers that could not be searched across buildings. I spent nine months moving every photo, room, defect code, verdict, and closeout time into one searchable Supabase database.
 
 <MigrationSparkStrip />
 
-## The data iSpect AI has to learn from
-
-A startup can copy an inspection checklist in a weekend. Nobody can replicate thirteen years of Swedish building inspections across 2,884 organizations, 87,551 mapped building locations, and 367,114 inspected rooms and apartments.
+## The dataset
 
 <DefectsMoatSparkChart />
 
-Nearly every defect carries both a named room and a standardized Swedish error code. 257,037 records measure how long specific trades took to close out specific issues, and 63,771 defects pair site photos directly with inspector-confirmed labels.
+Nearly every defect carries a room and a standardized Swedish error code. Bedrooms (_sovrum_) hold 188,889 (15.2%), kitchens (_kök_) 173,866, and WC/shower rooms (_WC-dusch_) 148,657. Across 257,037 defects with closeout times, the median is 22.8 days (half close between 11.4 and 65.3 days). Only 5.1% (63,771) have a photo: 4.4% on _slutbesiktning_ and 3.2% on _förbesiktning_, versus 35.2% on _statusbesiktning_, rising to 12.8% in 2024 and 15.6% in 2026.
 
-The unified database already shows patterns. Bedrooms (_sovrum_) hold the most defects, 188,889 or 15.2%, followed by kitchens (_kök_) with 173,866 and WC/shower rooms (_WC-dusch_) with 148,657. Across the 257,037 defects with a recorded closeout time, the median time to closeout is 22.8 days. Half of them closed between 11.4 and 65.3 days.
+Generic models fail here. Zero-shot on Swedish inspection data, TypeSafe Jev scored 9/60 (15%) with photo and note, and 3/100 (3%) on text alone. Always guessing the most common defect scored 17/62 (27%).
 
-Only 5.1% of defects have a photo. The share is low on the most common inspection types, 4.4% for _slutbesiktning_ and 3.2% for _förbesiktning_, and much higher for _statusbesiktning_ at 35.2%. It is also higher in recent years: 12.8% in 2024 and 15.6% in 2026.
+General models miss distinctions that carry legal weight in Swedish inspection reports: _"ej städad"_ (uncleaned) vs. _"smuts"_ (dirt stain), _"noppror"_ (paint nibs) vs. _"porer"_ (pinholes), and _"ej färdigbehandlad"_ (unfinished surface coat) vs. _"ej färdigställd"_ (incomplete installation). Construction AI has to learn from field labels.
 
-Generic AI models fail on this work. In an offline test, I ran TypeSafe Jev zero-shot on Swedish inspection data. With both photo and note, it scored 9 out of 60 (15%). On text alone, it scored 3 out of 100. Always guessing the single most common defect category scored 17 out of 62 (27%), which beat both.
-
-General models miss distinctions that carry legal weight in a Swedish inspection report. _"Ej städad"_ (uncleaned) is different from _"smuts"_ (dirt stain). _"Noppror"_ (paint nibs) is different from _"porer"_ (pinholes). _"Ej färdigbehandlad"_ (unfinished surface coat) is different from _"ej färdigställd"_ (incomplete installation). Useful construction AI has to learn from field labels, and iSpect now has 1.24 million of them in one searchable database.
-
-## Why I had to rebuild the whole house first
-
-Thirteen years of operating software leaves layers behind. By 2026, iSpect ran across eleven self-managed servers, a 162,000-line legacy backend, a separate contractor closeout app, and a 2013 iPad codebase spread across 1,050 aging files.
-
-Every product improvement paid a four-way tax across old mobile code, legacy backend code, web queries, and custom sync servers. On top of that, 5.68 million historical records sat in an older document database where comparing defects, photos, and contractor turnaround across projects was slow and fragile. iSpect AI needs data it can search across buildings, so the platform had to change first.
+## The rebuild
 
 <ArchitectureCollapseDiagram />
 
-## Nine months of groundwork, thirteen days to switch over
-
-The rebuild happened in two chapters.
-
-**April to August 2026: designing the new home.** I spent five months mapping 341 legacy record types into one clean data model, building repeatable importers, and checking every domain against production data so nothing got lost in translation.
-
-**December 13 to 25, 2026: moving both live products over.** I migrated the live web portal and the live iPad app onto the new Supabase stack over thirteen days (348 updates across 3,364 files).
+From April to August 2026, I mapped 341 legacy record types into one data model and built repeatable importers checked against production. From December 13 to 25, I moved the live web portal and iPad app onto Supabase (348 updates across 3,364 files).
 
 <RebuildPulseCharts />
 
 <BeforeAfterTable />
 
-Before putting customers on it, I stress-tested the new stack on production Swedish projects. Filtering a 36,800-defect Stockholm housing project dropped from 6.4 seconds to 0.12 seconds. Across 1,575 concurrent load tests and 23 cross-customer security checks, zero requests failed and zero rows leaked.
-
 <SpeedComparisonBars />
 
-The Supabase version is live in production on both web and iOS. The final domain, email, and SMS switches sit behind a single checklist flip, so the cutover keeps a clean rollback path.
+Across 1,575 concurrent load tests and 23 cross-customer security checks on production Swedish projects, zero requests failed and zero rows leaked. The Supabase version is live on web and iOS; only the final domain, email, and SMS switches remain behind one checklist flip.
 
-## What comes next: iSpect AI
+## iSpect AI
 
-Moving off eleven legacy servers onto one clean Supabase database changes what I can ship on my own, working with AI agents. Web, iPad, analytics, and AI models now share one source of truth. With automated test and security gates in place, I can ship daily improvements to inspectors without risking a decade-old sync server.
+Web, iPad, analytics, and AI now share one database. I have a 46-class Swedish defect taxonomy (45 standard types plus _övrigt_) and a privacy-safe training pipeline that strips customer names, personal details, and photo location metadata.
 
-The database already calculates defect patterns by organization, inspection type, and room across thousands of historical paths. I have built a 46-class Swedish defect taxonomy (45 standard defect types plus _övrigt_) and a privacy-safe training pipeline that leaves out customer names, personal details, and photo location metadata.
+Next is beating the 27% baseline on my internal benchmark, then live photo suggestions on iPad: snap a photo, confirm the defect in one tap, and turn every correction into training data for the next building.
 
-The next step for iSpect AI is to beat the 27% most-common-category baseline on my internal Swedish benchmark. After that, live photo suggestions on iPad: an inspector snaps a photo, confirms the suggested defect in one tap, and every correction becomes training data for the next building.
-
-For property owners, builders, and insurers, iSpect can answer questions PDFs never could: which defect types recur across a portfolio, which trades close issues fastest, and where expensive rework is likely to appear before handover.
-
-You can see iSpect at [ispect.se](https://ispect.se). If you work with inspections and want to follow iSpect AI, email me at [sebastian@ispect.se](mailto:sebastian@ispect.se).
+See iSpect at [ispect.se](https://ispect.se), or email [sebastian@ispect.se](mailto:sebastian@ispect.se) to follow iSpect AI.
