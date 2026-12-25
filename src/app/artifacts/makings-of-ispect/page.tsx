@@ -10,7 +10,7 @@ const ogImage = mediaUrl('bundled/craft/ispect-header.jpg')
 
 const PAGE_TITLE = 'The makings of iSpect'
 const PAGE_DESCRIPTION =
-  'Moving 1.24 million Swedish building defects off 11 legacy servers onto one searchable database in Stockholm so the industry can learn from them.'
+  'How I rebuilt iSpect on one searchable Supabase database, so iSpect AI can learn from 1.24 million Swedish building defects.'
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
         url: ogImage,
         width: 1200,
         height: 630,
-        alt: 'The makings of iSpect — 1.24 million construction defects onto one Stockholm stack',
+        alt: 'The makings of iSpect: 1.24 million construction defects onto one Supabase stack',
       },
     ],
   },
@@ -72,8 +72,7 @@ export default function MakingsOfIspectPage() {
         </div>
 
         <h1 className="text-[1.75rem] leading-[1.2] font-medium tracking-[-0.025em] text-balance text-white sm:text-[2.125rem]">
-          Moving 1.24 million construction defects into one database so we can
-          learn from them
+          Building iSpect AI on 1.24 million Swedish construction defects
         </h1>
       </header>
 
