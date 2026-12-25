@@ -85,11 +85,11 @@ export function ArchitectureCollapseDiagram() {
           className="rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.03] p-4"
         >
           <p className="font-mono text-[12px] text-emerald-400">
-            After · 1 Stockholm database, 2 apps
+            After · 1 Supabase database, 2 apps
           </p>
           <ul className="mt-3 space-y-2 text-[13px] text-zinc-100">
             <li className="rounded-lg border border-emerald-400/20 bg-black/60 px-3 py-2">
-              Stockholm database + storage (4.93M linked rows, 31.7 GB)
+              Supabase database + storage (4.93M linked rows, 31.7 GB)
             </li>
             <li className="rounded-lg border border-white/[0.1] bg-black/60 px-3 py-2">
               Unified web portal + rebuilt offline-first iPad app (v3.0)

@@ -45,12 +45,12 @@ export function DefectsMoatSparkChart() {
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p className="text-[12px] font-medium text-zinc-400">
-              Cumulative building defects captured (2014–2026)
+              Cumulative building defects captured (2014-2026)
             </p>
             <p className="mt-0.5 text-[12px] text-zinc-500">
               {focused
                 ? `${focused.year}: ${focused.annual.toLocaleString('en-US')} added across ${focused.projects} projects`
-                : 'Peak year: 216,434 in 2019 · 2026 project rebound: 96 to 219 (+128%)'}
+                : 'Peak year: 216,434 in 2019 · Projects created: 96 in 2025, 219 in 2026 (+128%)'}
             </p>
           </div>
           <p className="font-mono text-lg font-semibold text-white tabular-nums">

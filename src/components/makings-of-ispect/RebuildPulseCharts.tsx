@@ -31,7 +31,7 @@ export function RebuildPulseCharts() {
       <div className="min-w-0">
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-[12px] font-medium text-zinc-400">
-            2026 rebuild pace (Apr–Dec)
+            2026 rebuild pace (Apr-Dec)
           </p>
           <span className="font-mono text-[13px] font-medium text-white tabular-nums">
             3,662 updates
@@ -95,7 +95,7 @@ export function RebuildPulseCharts() {
       <div className="min-w-0">
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-[12px] font-medium text-zinc-400">
-            13-day switchover (Dec 13–25)
+            13-day switchover (Dec 13-25)
           </p>
           <span className="flex items-center gap-3 font-mono text-[12px] text-zinc-400">
             <span className="inline-flex items-center gap-1.5">

@@ -47,16 +47,16 @@ export const HEADLINE_METRICS = [
   {
     label: 'Photos & PDFs',
     value: '105,306',
-    detail: '31.7 GB in Stockholm storage',
+    detail: '31.7 GB in Supabase storage',
   },
   {
     label: 'Stack collapsed',
     value: '11 → 1',
-    detail: 'servers to one Stockholm DB',
+    detail: 'servers to one Supabase database',
   },
   {
     label: 'Heavy project load',
-    value: '52x',
+    value: '53x',
     detail: '6.4s down to 0.12s',
     accent: true,
   },
@@ -96,7 +96,7 @@ export const STRUCTURED_COVERAGE: readonly StructuredCoverageMetric[] = [
   },
   {
     label: 'Photo paired with label',
-    detail: '63,771 defects linked to site photos in Stockholm',
+    detail: '63,771 defects linked to site photos',
     pct: 5.1,
   },
 ]
@@ -133,7 +133,7 @@ export const BEFORE_AFTER_ROWS: readonly BeforeAfterRow[] = [
   {
     area: 'Hosting & database',
     before: '11 self-managed servers (352 GB RAM for database and sync alone)',
-    after: '1 managed database in Stockholm (9.5 GB, Swedish data residency)',
+    after: '1 managed Supabase database (9.5 GB)',
   },
   {
     area: 'Web portal',
@@ -149,7 +149,7 @@ export const BEFORE_AFTER_ROWS: readonly BeforeAfterRow[] = [
   {
     area: 'Photos & reports',
     before: 'Spread across third-party hosts and legacy file boxes',
-    after: '105,306 photos, verdicts, and documents (31.7 GB) in Stockholm',
+    after: '105,306 photos, verdicts, and documents (31.7 GB) in Supabase',
   },
   {
     area: 'Customer emails',
@@ -161,10 +161,10 @@ export const BEFORE_AFTER_ROWS: readonly BeforeAfterRow[] = [
 export const SPEED_BENCHMARKS: readonly SpeedBenchmark[] = [
   {
     label: 'Filter 36,800 defects',
-    context: 'Brf Haga Nova housing project',
+    context: '36,800-defect Stockholm housing project',
     beforeLabel: '6.4s',
     afterLabel: '0.12s',
-    multiplier: '52x faster',
+    multiplier: '53x faster',
     afterBarPct: 2.5,
   },
   {
@@ -172,7 +172,7 @@ export const SPEED_BENCHMARKS: readonly SpeedBenchmark[] = [
     context: '100-record permission check',
     beforeLabel: '22.1s',
     afterLabel: '0.02s',
-    multiplier: '1,150x faster',
+    multiplier: '1,105x faster',
     afterBarPct: 1,
   },
   {
@@ -180,7 +180,7 @@ export const SPEED_BENCHMARKS: readonly SpeedBenchmark[] = [
     context: 'Scoped admin and inspector view',
     beforeLabel: '5.5s',
     afterLabel: '0.73s',
-    multiplier: '7.6x faster',
+    multiplier: '7.5x faster',
     afterBarPct: 13.2,
   },
 ]
