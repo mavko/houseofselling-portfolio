@@ -48,6 +48,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/makings-of-ispect',
+        destination: '/artifacts/makings-of-ispect',
+        permanent: true,
+      },
+      {
         source: '/artifacts/archive/makings-of-ispect',
         destination: '/artifacts/makings-of-ispect',
         permanent: true,

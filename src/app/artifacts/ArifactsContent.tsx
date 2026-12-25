@@ -189,7 +189,7 @@ const ARTIFACT_TILES: ArtifactTile[] = [
   {
     href: '/artifacts/makings-of-ispect',
     title: 'Makings of iSpect',
-    caption: '12-year product rebuild — case study',
+    caption: '13 years of building defects onto one stack',
     fullWidth: true,
     item: {
       type: 'video',

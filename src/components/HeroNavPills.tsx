@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Mail } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Mail } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 
 import { CHROME_BORDER_GRADIENT } from '@/components/GlassAvatar'
@@ -256,6 +256,31 @@ export function HomeHeroCopy() {
             {pill.label}
           </LinkPreview>
         ))}
+      </div>
+      <div className="pt-2">
+        <Link
+          href="/artifacts/makings-of-ispect"
+          data-cuelume-hover="tick"
+          className="group inline-flex max-w-full items-center gap-2 text-[13px] leading-snug text-zinc-400 no-underline transition-colors hover:text-white"
+        >
+          <span
+            className="size-1.5 shrink-0 rounded-full bg-emerald-400"
+            aria-hidden="true"
+          />
+          <span className="font-medium text-zinc-200 transition-colors group-hover:text-white">
+            The makings of iSpect
+          </span>
+          <span className="hidden text-zinc-600 sm:inline" aria-hidden="true">
+            ·
+          </span>
+          <span className="hidden truncate text-zinc-500 transition-colors group-hover:text-zinc-300 sm:inline">
+            1.24M building defects onto one stack
+          </span>
+          <ArrowUpRight
+            className="size-3.5 shrink-0 text-zinc-500 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+            aria-hidden="true"
+          />
+        </Link>
       </div>
     </div>
   )
